@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRKuu - Platform PR & Kelas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* === VARIABLES - THEME CAKEP BANGET === */
+        :root {
+            --primary: #7E57C2;
+            --secondary: #5E35B1;
+            --accent: #B388FF;
+            --background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text: #2D3748;
+            --success: #48BB78;
+            --warning: #ED8936;
+            --danger: #F56565;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === ANIMASI BACKGROUND KEREN === */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+        .shape:nth-child(2) { top: 60%; left: 80%; animation-delay: 1s; }
+        .shape:nth-child(3) { top: 40%; left: 60%; animation-delay: 2s; }
+        .shape:nth-child(4) { top: 80%; left: 20%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* === MULTI-PAGE SYSTEM === */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === NAVBAR CAKEP === */
+        .navbar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px;
+            margin: 1rem 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo i {
+            color: var(--accent);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* === BUTTONS ANIMATED === */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(126, 87, 194, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(126, 87, 194, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .btn-outline:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* === NOTIFICATION BELL === */
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-bell:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 350px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-item {
+            padding: 1rem;
+            border-bottom: 1px solid #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .notification-item:hover {
+            background: #f7fafc;
+        }
+
+        .notification-item.unread {
+            background: #fffaf0;
+            border-left: 3px solid var(--warning);
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.3rem;
+        }
+
+        .notification-urgent {
+            border-left: 3px solid var(--danger);
+        }
+
+        /* === FLOATING ACTION BUTTON === */
+        .fab-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab-button:hover {
+            transform: scale(1.1) rotate(90deg);
+            background: var(--secondary);
+        }
+
+        /* === CARD STYLES === */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .urgent { color: var(--danger); }
+        .soon { color: var(--warning); }
+        .completed { color: var(--success); }
+
+        /* === CLASS GRID === */
+        .class-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .class-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--primary);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .class-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .class-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .class-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* === PR LIST === */
+        .pr-item {
+            background: rgba(255,255,255,0.8);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pr-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .pr-urgent { border-left-color: var(--danger); }
+        .pr-soon { border-left-color: var(--warning); }
+        .pr-normal { border-left-color: var(--success); }
+
+        .pr-content h4 {
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .pr-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .pr-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        /* === MODALS === */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* === FORM STYLES === */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.8);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(126, 87, 194, 0.1);
+        }
+
+        /* === EMPTY STATE === */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+                margin: 1rem;
+                padding: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .class-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .notification-dropdown {
+                width: 300px;
+                right: -50px;
+            }
+
+            .page {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ANIMASI BACKGROUND -->
+    <div class="bg-animation">
+        <div class="floating-shapes">
+            <div class="shape">📚</div>
+            <div class="shape">📖</div>
+            <div class="shape">✏️</div>
+            <div class="shape">🎓</div>
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            PRKuu
+        </div>
+        
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="showPage('dashboard')">
+                <i class="fas fa-home"></i> Dashboard
+            </a></li>
+            <li><a href="#" onclick="showPage('classes')">
+                <i class="fas fa-users"></i> Kelas Saya
+            </a></li>
+            <li><a href="#" onclick="showPage('backup')">
+                <i class="fas fa-shield-alt"></i> Backup
+            </a></li>
+        </ul>
+
+        <div class="user-actions">
+            <!-- Notification Bell -->
+            <div class="notification-bell" onclick="toggleNotifications()">
+                <i class="fas fa-bell"></i>
+                <div class="notification-badge" id="notification-badge" style="display: none;">0</div>
+                
+                <!-- Notification Dropdown -->
+                <div class="notification-dropdown" id="notification-dropdown">
+                    <div class="notification-header">
+                        <h3>Notifikasi</h3>
+                        <button class="btn btn-sm btn-outline" onclick="clearAllNotifications()">
+                            <i class="fas fa-trash"></i> Hapus Semua
+                        </button>
+                    </div>
+                    <div id="notification-list">
+                        <!-- Notifications will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline" onclick="showCreateClassModal()">
+                <i class="fas fa-plus"></i> Buat Kelas
+            </button>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard" class="page active">
+        <div class="dashboard-grid">
+            <div class="card stat-card">
+                <i class="fas fa-fire"></i>
+                <div class="stat-number urgent" id="urgent-count">0</div>
+                <p>PR Mendesak</p>
+                <small>Deadline dalam 24 jam</small>
+            </div>
+            
+            <div class="card stat-card">
+                <i class="fas fa-clock"></i>
+                <div class="stat-number soon" id="weekly-count">0</div>
+                <p>PR Minggu Ini</p>
+                <small>Total tugas aktif</small>
+            </div>
+            
+            <div class="card stat-card">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-number completed" id="completed-count">0</div>
+                <p>Selesai</p>
+                <small>Tugas已完成</small>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">
+                <i class="fas fa-list"></i> PR Terbaru dari Semua Kelas
+            </h2>
+            <div id="pr-list-container">
+                <!-- PR items akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CLASSES PAGE -->
+    <div id="classes" class="page">
+        <div class="card">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">
+                <i class="fas fa-users"></i> Kelas Saya
+            </h2>
+            <div class="class-grid" id="class-grid-container">
+                <!-- Class cards akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- BACKUP PAGE -->
+    <div id="backup" class="page">
+        <div class="card">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">
+                <i class="fas fa-shield-alt"></i> Backup & Keamanan Data
+            </h2>
+            
+            <div style="padding: 1rem;">
+                <div class="card" style="margin-bottom: 2rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                        <i class="fas fa-lock"></i> Keamanan Data
+                    </h3>
+                    <p>✅ <strong>Data tersimpan lokal</strong> di browser Anda</p>
+                    <p>✅ <strong>Privasi terjamin</strong> - data tidak dikirim ke server</p>
+                </div>
+
+                <div class="form-group">
+                    <label>Backup Manual</label>
+                    <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                        <button class="btn btn-primary" onclick="exportData()">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button class="btn btn-outline" onclick="importData()">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="card" style="margin-top: 2rem;">
+                    <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                        <i class="fas fa-bell"></i> Pengaturan Notifikasi
+                    </h3>
+                    <div class="form-group">
+                        <label>Jenis Notifikasi</label>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" id="notif-2days" checked onchange="updateNotificationSettings()">
+                                <span>2 hari sebelum deadline</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" id="notif-24h" checked onchange="updateNotificationSettings()">
+                                <span>24 jam sebelum deadline</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="checkbox" id="notif-1h" onchange="updateNotificationSettings()">
+                                <span>1 jam sebelum deadline</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="browser-notification-status" style="margin-top: 1rem; padding: 0.8rem; border-radius: 8px; background: #f0f0f0;">
+                        <!-- Browser notification status will be shown here -->
+                    </div>
+                    <button class="btn btn-primary" onclick="requestNotificationPermission()" style="margin-top: 1rem;">
+                        <i class="fas fa-bell"></i> Aktifkan Notifikasi Browser
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING ACTION BUTTON -->
+    <div class="fab-button" onclick="showCreateClassModal()">
+        <i class="fas fa-plus"></i>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Create Class Modal -->
+    <div class="modal" id="createClassModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus"></i> Buat Kelas Baru</h2>
+                <button class="close-modal" onclick="closeModal('createClassModal')">&times;</button>
+            </div>
+            
+            <form id="createClassForm">
+                <div class="form-group">
+                    <label for="className">Nama Kelas</label>
+                    <input type="text" id="className" class="form-control" placeholder="Contoh: Matematika X IPA 1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="classSubject">Mata Pelajaran</label>
+                    <input type="text" id="classSubject" class="form-control" placeholder="Contoh: Matematika" required>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('createClassModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Buat Kelas
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Detail Modal -->
+    <div class="modal" id="classDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="detailClassName"></h2>
+                <button class="close-modal" onclick="closeModal('classDetailModal')">&times;</button>
+            </div>
+            
+            <div id="classDetailContent">
+                <!-- Class details akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add PR Modal -->
+    <div class="modal" id="addPRModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus"></i> Tambah PR</h2>
+                <button class="close-modal" onclick="closeModal('addPRModal')">&times;</button>
+            </div>
+            
+            <form id="addPRForm">
+                <div class="form-group">
+                    <label for="prTitle">Judul PR</label>
+                    <input type="text" id="prTitle" class="form-control" placeholder="Contoh: PR Trigonometri" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prDeadline">Deadline</label>
+                    <input type="datetime-local" id="prDeadline" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="prDescription">Deskripsi</label>
+                    <textarea id="prDescription" class="form-control" rows="3" placeholder="Deskripsi PR..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('addPRModal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Simpan PR
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==================== NOTIFICATION SYSTEM ====================
+        class NotificationSystem {
+            constructor() {
+                this.notifications = this.loadNotifications();
+                this.settings = this.loadNotificationSettings();
+                this.checkInterval = null;
+                this.setupPeriodicChecking();
+                this.updateBrowserNotificationStatus();
+            }
+
+            loadNotifications() {
+                return JSON.parse(localStorage.getItem('prkuu_notifications')) || [];
+            }
+
+            saveNotifications() {
+                localStorage.setItem('prkuu_notifications', JSON.stringify(this.notifications));
+            }
+
+            loadNotificationSettings() {
+                const defaultSettings = {
+                    notify2Days: true,
+                    notify24Hours: true,
+                    notify1Hour: false,
+                    browserNotifications: false
+                };
+                
+                const saved = JSON.parse(localStorage.getItem('prkuu_notification_settings'));
+                return { ...defaultSettings, ...saved };
+            }
+
+            saveNotificationSettings() {
+                localStorage.setItem('prkuu_notification_settings', JSON.stringify(this.settings));
+            }
+
+            updateSettings(newSettings) {
+                this.settings = { ...this.settings, ...newSettings };
+                this.saveNotificationSettings();
+                this.updateUI();
+            }
+
+            // Add new notification
+            addNotification(title, message, type = 'info', prId = null) {
+                const notification = {
+                    id: Date.now() + Math.random(),
+                    title,
+                    message,
+                    type,
+                    prId,
+                    timestamp: new Date().toISOString(),
+                    read: false
+                };
+
+                this.notifications.unshift(notification);
+                this.saveNotifications();
+                this.updateUI();
+                
+                // Show browser notification if enabled
+                if (this.settings.browserNotifications && Notification.permission === 'granted') {
+                    this.showBrowserNotification(title, message);
+                }
+
+                return notification;
+            }
+
+            // Show browser notification
+            showBrowserNotification(title, message) {
+                if (!('Notification' in window)) return;
+
+                const options = {
+                    body: message,
+                    icon: '/favicon.ico', // You can replace with your app icon
+                    badge: '/favicon.ico',
+                    tag: 'prkuu-notification',
+                    requireInteraction: true
+                };
+
+                new Notification(title, options);
+            }
+
+            // Check for upcoming deadlines
+            checkUpcomingDeadlines() {
+                const allPRs = dataManager.getAllPRs();
+                const now = new Date();
+
+                allPRs.forEach(pr => {
+                    if (pr.completed) return;
+
+                    const deadline = new Date(pr.deadline);
+                    const timeDiff = deadline - now;
+                    const hoursDiff = timeDiff / (1000 * 60 * 60);
+                    const daysDiff = hoursDiff / 24;
+
+                    // Check if notification already exists for this PR and timeframe
+                    const existingNotification = this.notifications.find(n => 
+                        n.prId === pr.id && 
+                        n.type === 'deadline' &&
+                        Math.abs(new Date(n.timestamp).getTime() - now.getTime()) < 60000 // Within 1 minute
+                    );
+
+                    if (existingNotification) return;
+
+                    // 2 days before deadline
+                    if (this.settings.notify2Days && daysDiff <= 2 && daysDiff > 1) {
+                        this.addNotification(
+                            '⏰ Deadline Mendekati',
+                            `PR "${pr.title}" deadline dalam 2 hari!`,
+                            'warning',
+                            pr.id
+                        );
+                    }
+
+                    // 24 hours before deadline
+                    if (this.settings.notify24Hours && hoursDiff <= 24 && hoursDiff > 1) {
+                        this.addNotification(
+                            '⚠️ Deadline Besok!',
+                            `PR "${pr.title}" deadline besok!`,
+                            'urgent',
+                            pr.id
+                        );
+                    }
+
+                    // 1 hour before deadline
+                    if (this.settings.notify1Hour && hoursDiff <= 1 && hoursDiff > 0) {
+                        this.addNotification(
+                            '🚨 Deadline 1 Jam Lagi!',
+                            `PR "${pr.title}" deadline dalam 1 jam!`,
+                            'critical',
+                            pr.id
+                        );
+                    }
+
+                    // Overdue
+                    if (timeDiff < 0) {
+                        const overdueNotification = this.notifications.find(n => 
+                            n.prId === pr.id && n.type === 'overdue'
+                        );
+
+                        if (!overdueNotification) {
+                            this.addNotification(
+                                '❌ Deadline Terlewat!',
+                                `PR "${pr.title}" sudah melewati deadline!`,
+                                'overdue',
+                                pr.id
+                            );
+                        }
+                    }
+                });
+            }
+
+            // Setup periodic checking
+            setupPeriodicChecking() {
+                // Clear existing interval
+                if (this.checkInterval) {
+                    clearInterval(this.checkInterval);
+                }
+
+                // Check every 5 minutes
+                this.checkInterval = setInterval(() => {
+                    this.checkUpcomingDeadlines();
+                }, 5 * 60 * 1000);
+
+                // Also check immediately
+                this.checkUpcomingDeadlines();
+            }
+
+            // Mark notification as read
+            markAsRead(notificationId) {
+                const notification = this.notifications.find(n => n.id === notificationId);
+                if (notification) {
+                    notification.read = true;
+                    this.saveNotifications();
+                    this.updateUI();
+                }
+            }
+
+            // Clear all notifications
+            clearAll() {
+                this.notifications = [];
+                this.saveNotifications();
+                this.updateUI();
+            }
+
+            // Get unread count
+            getUnreadCount() {
+                return this.notifications.filter(n => !n.read).length;
+            }
+
+            // Update UI elements
+            updateUI() {
+                // Update badge
+                const badge = document.getElementById('notification-badge');
+                const unreadCount = this.getUnreadCount();
+                
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+
+                // Update notification list
+                this.renderNotificationList();
+            }
+
+            // Render notification list
+            renderNotificationList() {
+                const container = document.getElementById('notification-list');
+                
+                if (this.notifications.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state" style="padding: 2rem;">
+                            <i class="fas fa-bell-slash"></i>
+                            <p>Tidak ada notifikasi</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = this.notifications.map(notification => `
+                    <div class="notification-item ${!notification.read ? 'unread' : ''} ${notification.type === 'urgent' || notification.type === 'critical' ? 'notification-urgent' : ''}" 
+                         onclick="notificationSystem.markAsRead('${notification.id}')">
+                        <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                            <div style="flex-shrink: 0;">
+                                ${this.getNotificationIcon(notification.type)}
+                            </div>
+                            <div style="flex: 1;">
+                                <strong>${notification.title}</strong>
+                                <p style="margin: 0.3rem 0; font-size: 0.9rem;">${notification.message}</p>
+                                <div class="notification-time">
+                                    ${this.formatTime(notification.timestamp)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            getNotificationIcon(type) {
+                const icons = {
+                    info: '🔔',
+                    warning: '⚠️',
+                    urgent: '⏰',
+                    critical: '🚨',
+                    overdue: '❌'
+                };
+                return icons[type] || '🔔';
+            }
+
+            formatTime(timestamp) {
+                const now = new Date();
+                const time = new Date(timestamp);
+                const diff = now - time;
+                
+                if (diff < 60000) return 'Baru saja';
+                if (diff < 3600000) return `${Math.floor(diff / 60000)} menit lalu`;
+                if (diff < 86400000) return `${Math.floor(diff / 3600000)} jam lalu`;
+                
+                return time.toLocaleDateString('id-ID');
+            }
+
+            // Browser notification permission
+            async requestBrowserPermission() {
+                if (!('Notification' in window)) {
+                    alert('Browser Anda tidak mendukung notifikasi');
+                    return false;
+                }
+
+                try {
+                    const permission = await Notification.requestPermission();
+                    const granted = permission === 'granted';
+                    
+                    this.settings.browserNotifications = granted;
+                    this.saveNotificationSettings();
+                    this.updateBrowserNotificationStatus();
+                    
+                    if (granted) {
+                        showToast('Notifikasi browser diaktifkan! 🔔');
+                    } else {
+                        showToast('Izin notifikasi ditolak ❌');
+                    }
+                    
+                    return granted;
+                } catch (error) {
+                    console.error('Error requesting notification permission:', error);
+                    return false;
+                }
+            }
+
+            updateBrowserNotificationStatus() {
+                const statusElement = document.getElementById('browser-notification-status');
+                if (!statusElement) return;
+
+                if (!('Notification' in window)) {
+                    statusElement.innerHTML = '❌ Browser tidak mendukung notifikasi';
+                    return;
+                }
+
+                switch (Notification.permission) {
+                    case 'granted':
+                        statusElement.innerHTML = '✅ Notifikasi browser diaktifkan';
+                        this.settings.browserNotifications = true;
+                        break;
+                    case 'denied':
+                        statusElement.innerHTML = '❌ Notifikasi browser ditolak';
+                        this.settings.browserNotifications = false;
+                        break;
+                    default:
+                        statusElement.innerHTML = '⚠️ Izin notifikasi belum diberikan';
+                        this.settings.browserNotifications = false;
+                }
+
+                this.saveNotificationSettings();
+            }
+        }
+
+        // ==================== DATA MANAGEMENT ====================
+        class DataManager {
+            constructor() {
+                this.userId = this.getUserId();
+                this.classes = this.loadData('classes') || [];
+            }
+
+            getUserId() {
+                let userId = localStorage.getItem('userId');
+                if (!userId) {
+                    userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    localStorage.setItem('userId', userId);
+                }
+                return userId;
+            }
+
+            getStorageKey(key) {
+                return this.userId + '_' + key;
+            }
+
+            generateId() {
+                return Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+
+            createClass(classData) {
+                const newClass = {
+                    id: this.generateId(),
+                    name: classData.name,
+                    subject: classData.subject,
+                    admin: this.userId,
+                    prList: [],
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.classes.push(newClass);
+                this.saveData('classes', this.classes);
+                return newClass;
+            }
+
+            addPRToClass(classId, prData) {
+                const classObj = this.classes.find(c => c.id === classId);
+                if (classObj) {
+                    const pr = {
+                        id: this.generateId(),
+                        title: prData.title,
+                        deadline: prData.deadline,
+                        description: prData.description,
+                        completed: false,
+                        createdBy: this.userId,
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    classObj.prList.push(pr);
+                    this.saveData('classes', this.classes);
+                    
+                    // Trigger notification check after adding new PR
+                    setTimeout(() => notificationSystem.checkUpcomingDeadlines(), 1000);
+                    
+                    return pr;
+                }
+                return null;
+            }
+
+            getMyClasses() {
+                return this.classes.filter(c => c.admin === this.userId);
+            }
+
+            getClassById(classId) {
+                return this.classes.find(c => c.id === classId);
+            }
+
+            getAllPRs() {
+                const allPRs = [];
+                this.getMyClasses().forEach(classObj => {
+                    classObj.prList.forEach(pr => {
+                        allPRs.push({
+                            ...pr,
+                            className: classObj.name,
+                            classSubject: classObj.subject
+                        });
+                    });
+                });
+                return allPRs.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+            }
+
+            getStats() {
+                const allPRs = this.getAllPRs();
+                const now = new Date();
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const nextWeek = new Date(now);
+                nextWeek.setDate(nextWeek.getDate() + 7);
+
+                const urgent = allPRs.filter(pr => 
+                    !pr.completed && new Date(pr.deadline) <= tomorrow
+                ).length;
+
+                const weekly = allPRs.filter(pr => 
+                    !pr.completed && new Date(pr.deadline) <= nextWeek
+                ).length;
+
+                const completed = allPRs.filter(pr => pr.completed).length;
+
+                return { urgent, weekly, completed };
+            }
+
+            exportData() {
+                const data = {
+                    classes: this.classes,
+                    exportInfo: {
+                        exportedAt: new Date().toISOString(),
+                        userId: this.userId
+                    }
+                };
+                return JSON.stringify(data, null, 2);
+            }
+
+            importData(jsonData) {
+                try {
+                    const data = JSON.parse(jsonData);
+                    if (data && data.classes) {
+                        this.classes = data.classes;
+                        this.saveData('classes', this.classes);
+                        return true;
+                    }
+                } catch (e) {
+                    console.error('Import error:', e);
+                }
+                return false;
+            }
+
+            loadData(key) {
+                try {
+                    const storageKey = this.getStorageKey(key);
+                    return JSON.parse(localStorage.getItem(storageKey));
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            saveData(key, data) {
+                const storageKey = this.getStorageKey(key);
+                localStorage.setItem(storageKey, JSON.stringify(data));
+            }
+
+            formatDate(dateString) {
+                return new Date(dateString).toLocaleDateString('id-ID', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+        }
+
+        // ==================== GLOBAL VARIABLES ====================
+        const dataManager = new DataManager();
+        const notificationSystem = new NotificationSystem();
+
+        // ==================== NOTIFICATION UI FUNCTIONS ====================
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notification-dropdown');
+            dropdown.classList.toggle('active');
+            
+            // Close when clicking outside
+            if (dropdown.classList.contains('active')) {
+                setTimeout(() => {
+                    document.addEventListener('click', closeNotificationsOnClickOutside);
+                }, 100);
+            }
+        }
+
+        function closeNotificationsOnClickOutside(event) {
+            const dropdown = document.getElementById('notification-dropdown');
+            const bell = document.querySelector('.notification-bell');
+            
+            if (!dropdown.contains(event.target) && !bell.contains(event.target)) {
+                dropdown.classList.remove('active');
+                document.removeEventListener('click', closeNotificationsOnClickOutside);
+            }
+        }
+
+        function clearAllNotifications() {
+            if (confirm('Hapus semua notifikasi?')) {
+                notificationSystem.clearAll();
+            }
+        }
+
+        function requestNotificationPermission() {
+            notificationSystem.requestBrowserPermission();
+        }
+
+        function updateNotificationSettings() {
+            const settings = {
+                notify2Days: document.getElementById('notif-2days').checked,
+                notify24Hours: document.getElementById('notif-24h').checked,
+                notify1Hour: document.getElementById('notif-1h').checked
+            };
+            
+            notificationSystem.updateSettings(settings);
+            showToast('Pengaturan notifikasi diperbarui! ⚙️');
+        }
+
+        // ==================== APP INITIALIZATION ====================
+        function initApp() {
+            updateDashboard();
+            renderClasses();
+            setupEventListeners();
+            
+            // Load notification settings to UI
+            document.getElementById('notif-2days').checked = notificationSystem.settings.notify2Days;
+            document.getElementById('notif-24h').checked = notificationSystem.settings.notify24Hours;
+            document.getElementById('notif-1h').checked = notificationSystem.settings.notify1Hour;
+            
+            // Update notification UI
+            notificationSystem.updateUI();
+        }
+
+        function updateDashboard() {
+            const stats = dataManager.getStats();
+            
+            document.getElementById('urgent-count').textContent = stats.urgent;
+            document.getElementById('weekly-count').textContent = stats.weekly;
+            document.getElementById('completed-count').textContent = stats.completed;
+            
+            renderPRList();
+        }
+
+        function renderPRList() {
+            const prs = dataManager.getAllPRs();
+            const container = document.getElementById('pr-list-container');
+            
+            if (prs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tasks"></i>
+                        <h3>Belum ada PR</h3>
+                        <p>Buat kelas dan tambahkan PR untuk memulai</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const recentPRs = prs.slice(0, 5);
+            container.innerHTML = recentPRs.map(pr => createPRCard(pr)).join('');
+        }
+
+        function createPRCard(pr) {
+            const now = new Date();
+            const deadline = new Date(pr.deadline);
+            const timeDiff = deadline - now;
+            const hoursDiff = timeDiff / (1000 * 60 * 60);
+            
+            let status = 'normal';
+            let statusText = 'Normal';
+            
+            if (pr.completed) {
+                status = 'completed';
+                statusText = 'Selesai';
+            } else if (hoursDiff <= 24) {
+                status = 'urgent';
+                statusText = 'Mendesak!';
+            } else if (hoursDiff <= 72) {
+                status = 'soon';
+                statusText = 'Segera';
+            }
+            
+            return `
+                <div class="pr-item pr-${status}">
+                    <div class="pr-content">
+                        <h4>${pr.title}</h4>
+                        <p>${pr.description || 'Tidak ada deskripsi'}</p>
+                        <div class="pr-meta">
+                            <span><i class="fas fa-clock"></i> ${dataManager.formatDate(pr.deadline)}</span>
+                            <span><i class="fas fa-bookmark"></i> ${pr.className}</span>
+                            <span><i class="fas fa-flag"></i> ${statusText}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderClasses() {
+            const classes = dataManager.getMyClasses();
+            const container = document.getElementById('class-grid-container');
+            
+            if (classes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>Belum ada kelas</h3>
+                        <p>Buat kelas pertama Anda untuk memulai</p>
+                        <button class="btn btn-primary" onclick="showCreateClassModal()" style="margin-top: 1rem;">
+                            <i class="fas fa-plus"></i> Buat Kelas Pertama
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = classes.map(classObj => createClassCard(classObj)).join('');
+        }
+
+        function createClassCard(classObj) {
+            const prCount = classObj.prList.length;
+            
+            return `
+                <div class="class-card" onclick="viewClass('${classObj.id}')">
+                    <div class="class-header">
+                        <div class="class-name">${classObj.name}</div>
+                    </div>
+                    <div class="class-info">
+                        ${classObj.subject}
+                    </div>
+                    <div class="class-info">
+                        <strong>${prCount}</strong> PR
+                    </div>
+                    <div class="class-meta">
+                        <span>Dibuat: ${new Date(classObj.createdAt).toLocaleDateString('id-ID')}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== PAGE MANAGEMENT ====================
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            document.getElementById(pageName).classList.add('active');
+            document.querySelector(`.nav-links a[onclick="showPage('${pageName}')"]`).classList.add('active');
+            
+            if (pageName === 'dashboard') {
+                updateDashboard();
+            } else if (pageName === 'classes') {
+                renderClasses();
+            }
+        }
+
+        // ==================== MODAL MANAGEMENT ====================
+        function showCreateClassModal() {
+            document.getElementById('createClassModal').classList.add('active');
+            document.getElementById('className').focus();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function viewClass(classId) {
+            const classObj = dataManager.getClassById(classId);
+            if (!classObj) return;
+            
+            document.getElementById('detailClassName').textContent = classObj.name;
+            document.getElementById('classDetailContent').innerHTML = `
+                <div style="margin-bottom: 1.5rem;">
+                    <p><strong>Mata Pelajaran:</strong> ${classObj.subject}</p>
+                    <p><strong>Total PR:</strong> ${classObj.prList.length}</p>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                    <button class="btn btn-primary btn-sm" onclick="showAddPRModal('${classId}')">
+                        <i class="fas fa-plus"></i> Tambah PR
+                    </button>
+                </div>
+                
+                <h3 style="color: var(--primary); margin-bottom: 1rem;">Daftar PR</h3>
+                <div id="class-pr-list">
+                    ${classObj.prList.length === 0 ? `
+                        <div class="empty-state" style="padding: 1rem;">
+                            <p>Belum ada PR di kelas ini</p>
+                        </div>
+                    ` : classObj.prList.map(pr => `
+                        <div class="pr-item pr-${pr.completed ? 'completed' : 'normal'}">
+                            <div class="pr-content">
+                                <h4>${pr.title}</h4>
+                                <p>${pr.description || 'Tidak ada deskripsi'}</p>
+                                <div class="pr-meta">
+                                    <span><i class="fas fa-clock"></i> ${dataManager.formatDate(pr.deadline)}</span>
+                                    <span><i class="fas fa-flag"></i> ${pr.completed ? 'Selesai' : 'Aktif'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            document.getElementById('classDetailModal').classList.add('active');
+        }
+
+        function showAddPRModal(classId) {
+            document.getElementById('addPRModal').dataset.classId = classId;
+            document.getElementById('addPRModal').classList.add('active');
+            
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('prDeadline').value = tomorrow.toISOString().slice(0, 16);
+            document.getElementById('prTitle').focus();
+        }
+
+        // ==================== CLASS ACTIONS ====================
+        document.getElementById('createClassForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const classData = {
+                name: document.getElementById('className').value,
+                subject: document.getElementById('classSubject').value
+            };
+            
+            const newClass = dataManager.createClass(classData);
+            closeModal('createClassModal');
+            this.reset();
+            
+            renderClasses();
+            showToast(`Kelas "${newClass.name}" berhasil dibuat! 🎉`);
+        });
+
+        document.getElementById('addPRForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const classId = document.getElementById('addPRModal').dataset.classId;
+            const prData = {
+                title: document.getElementById('prTitle').value,
+                deadline: document.getElementById('prDeadline').value,
+                description: document.getElementById('prDescription').value
+            };
+            
+            dataManager.addPRToClass(classId, prData);
+            closeModal('addPRModal');
+            this.reset();
+            
+            // Update view
+            viewClass(classId);
+            updateDashboard();
+            showToast('PR berhasil ditambahkan ke kelas! 📚');
+        });
+
+        // ==================== BACKUP ACTIONS ====================
+        function exportData() {
+            const data = dataManager.exportData();
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'prkuu-backup.json';
+            a.click();
+            showToast('Data berhasil diexport! 💾');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const success = dataManager.importData(e.target.result);
+                    if (success) {
+                        showToast('Data berhasil diimport! 📤');
+                        initApp(); // Reload data
+                    } else {
+                        showToast('Gagal import data! ❌');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: var(--primary);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 10px;
+                z-index: 3000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+                font-weight: 500;
+            `;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        function setupEventListeners() {
+            // Close modals when clicking outside
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.classList.remove('active');
+                }
+            });
+
+            // Escape key to close modals
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.classList.remove('active');
+                    });
+                }
+            });
+        }
+
+        // ==================== INITIALIZE APP ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+            showToast('Selamat datang di PRKuu! 🎉');
+            
+            // Add welcome notification
+            setTimeout(() => {
+                notificationSystem.addNotification(
+                    'Selamat Datang di PRKuu! 🎉',
+                    'Aplikasi siap membantu mengatur PR dan deadline Anda. Notifikasi akan muncul saat PR mendekati deadline.',
+                    'info'
+                );
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
